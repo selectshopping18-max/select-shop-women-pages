@@ -837,9 +837,9 @@ async function init() {
       funnel('add_to_cart', { currency: 'EGP',
         ...(okMinor(variant.unitPrice?.amountMinor) ? { value: variant.unitPrice.amountMinor * line.quantity / 100 } : {}),
         items: [{ item_id: line.publicCode, item_variant: variantLabel(), quantity: line.quantity }] });
-      say('اتضافت للشنطة ✓ كمّلي تسوق أو افتحي الشنطة من فوق.');
+      say('اتضافت للشنطة ✓ كمّل تسوق أو افتح الشنطة من فوق.');
     } catch (e) {
-      say(/** @type {any} */ (e)?.message === 'cart_full' ? 'الشنطة اتملت. افتحيها وعدّلي فيها.' :
+      say(/** @type {any} */ (e)?.message === 'cart_full' ? 'الشنطة اتملت. افتحها وعدّل فيها.' :
         'مش قادرين نضيف للشنطة دلوقتي. ممكن الطلب مباشرة من نفس الصفحة.', true);
     } finally {
       cartBusy = false; cartBtn.textContent = 'إضافة للشنطة'; cartBtn.disabled = !lineNow() || busy;
@@ -897,14 +897,14 @@ async function init() {
     } catch (e) {
       if (mine !== quoteTicket) return;
       quoteError = true;
-      say(/** @type {any} */ (e)?.message === "checkout_not_purchasable" ? "الكمية دي مش متاحة حاليًا؛ تقليل العدد أو اختيار مقاس آخر." : "مش قادرين نحسب الشحن دلوقتي. جربي تاني.", true);
+      say(/** @type {any} */ (e)?.message === "checkout_not_purchasable" ? "الكمية دي مش متاحة حاليًا؛ تقليل العدد أو اختيار مقاس آخر." : "مش قادرين نحسب الشحن دلوقتي. حاول تاني.", true);
     } finally { if (mine === quoteTicket) { quoting = false; paint(); } }
   };
 
   const unavailable = (/** @type {string} */ text) => { product = null; variant = null; quote = null; paint(); cta.disabled = true; cartBtn.disabled = true; cta.textContent = "غير متاح حاليًا"; say(text, true); };
   const choose = () => {
     variant = chosen.every(x => x >= 0) ? findVariant(product, chosen) : null;
-    cta.disabled = mixMode ? currentLines().length === 0 : false;
+    cta.disabled = mixMode ? currentLines().length === 0 : !lineNow();
     cta.textContent = ctaText;
     cartBtn.disabled = mixMode || !lineNow() || cartBusy;
     void requote();
@@ -1161,7 +1161,7 @@ async function init() {
     const summary = lines.map(l =>
       labelForLine(l, lines.length === 1) + " × " +
       new Intl.NumberFormat("ar-EG").format(l.quantity)).join("، ");
-    $("#lpDoneText").textContent = (total !== null ? "هتدفعي " + egp(total) + " ج عند الاستلام. " : "") +
+    $("#lpDoneText").textContent = (total !== null ? "هتدفع " + egp(total) + " ج عند الاستلام. " : "") +
       (summary ? "الألوان المطلوبة: " + summary + ". " : "") +
       "طلبك قيد المراجعة، والتوافر وميعاد الشحن بيتأكدوا قبل التأكيد النهائي.";
     form.hidden = true;
@@ -1175,7 +1175,8 @@ async function init() {
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (busy || !product) return;
+    if (busy) return;
+    if (!product) { say("الصفحة لسه بتحمّل. استنى ثانية وجرب تاني.", true); return; }
     const lines = currentLines();
     if (!lines.length || !lines.every(lineOk) || mixBusy) {
       say(mixMode ? "تحديد لون واحد على الأقل وعدد القطع." : "اختيار المقاس الأول.", true);
@@ -1188,7 +1189,14 @@ async function init() {
     for (const n of fieldNames) markField(n, errors[n] || "");
     const firstBad = fieldNames.find(n => errors[n]);
     if (firstBad) { say(FIELD_HELP, true); fieldEl(firstBad).focus(); return; }
-    if (!quote) { await requote(); if (!quote) return; }
+    if (!quote) {
+      await requote();
+      if (!quote) {
+        if (!region.value) { say("اختار المحافظة الأول علشان نحسب الشحن والإجمالي.", true); region.focus(); }
+        else if (!status.textContent) say("مش قادرين نحسب الشحن دلوقتي. حاول تاني.", true);
+        return;
+      }
+    }
     if (JSON.stringify(currentLines()) !== intent) {
       say("الكميات اتغيرت. مراجعة الألوان وتأكيد تاني.", true);
       return;
@@ -1218,26 +1226,26 @@ async function init() {
         done(data.publicOrderCode, data.grandTotal ? { ...q, grandTotal: data.grandTotal } : q, lines, payload.idempotencyKey);
         return;
       }
-      if (error?.message === "order_cancelled") { forgetOrderKey(); say("الطلب اللي فات اتلغى من المتجر. تقدري تسجلي طلب جديد.", true); }
+      if (error?.message === "order_cancelled") { forgetOrderKey(); say("الطلب اللي فات اتلغى من المتجر. تقدر تسجل طلب جديد.", true); }
       else if (error?.message === "checkout_changed") {
-        say("السعر أو الشحن اتغير. راجعي الإجمالي الجديد وأكدي تاني.", true);
+        say("السعر أو الشحن اتغير. راجع الإجمالي الجديد وأكد تاني.", true);
         // Same total after a fresh quote = the server refused for stock (fewer units left than asked), not price.
         const before = minorOf(q.grandTotal);
-        void requote().then(() => { if (quote && minorOf(quote.grandTotal) === before) say("الكمية أكبر من المتاح دلوقتي. قللي العدد وأكدي تاني.", true); });
+        void requote().then(() => { if (quote && minorOf(quote.grandTotal) === before) say("الكمية أكبر من المتاح دلوقتي. قلل العدد وأكد تاني.", true); });
       }
       else if (error?.message === "checkout_not_purchasable" || error?.message === "unavailable" || error?.message === "selection_changed") {
         cache.delete(current.code);
-        void show(current).then(() => say("الكمية أو المقاس ده مش متاح دلوقتي. غيري اختيارك وأكدي تاني.", true));
+        void show(current).then(() => say("الكمية أو المقاس ده مش متاح دلوقتي. غير اختيارك وأكد تاني.", true));
       } else if (error?.message === "invalid_request" && data.fields && typeof data.fields === "object") {
         const map = /** @type {Record<string,string>} */ ({ name: "name", phone: "phone", area: "region", address: "address" });
         for (const [k, problem] of Object.entries(data.fields)) if (map[k]) markField(map[k], problem === "too_long" ? "الكلام طويل، اختصريه شوية." : "مراجعة هذه الخانة.");
         say("مراجعة البيانات المظللة.", true);
-      } else if (error?.message === "rate_limited") say("محاولات كتير ورا بعض. استني دقيقة وجربي تاني.", true);
+      } else if (error?.message === "rate_limited") say("محاولات كتير ورا بعض. استنى دقيقة وحاول تاني.", true);
       else if (error?.message === "orders_not_enabled" || error?.message === "source_unavailable") say("استقبال الطلبات متوقف مؤقتًا، ومفيش طلب اتسجل. إعادة المحاولة بعد شوية.", true);
       // Unknown outcome: the same key on retry returns the same order.
-      else say("مش متأكدين إن الطلب اتسجل بسبب الاتصال. دوسي «تأكيد الطلب» تاني؛ الطلب مش هيتكرر.", true);
+      else say("مش متأكدين إن الطلب اتسجل بسبب الاتصال. دوس «تأكيد الطلب» تاني؛ الطلب مش هيتكرر.", true);
     } finally { busy = false; }
-    cta.disabled = !product || (mixMode && !currentLines().length);
+    cta.disabled = !product || (mixMode ? !currentLines().length : !lineNow());
     cartBtn.disabled = mixMode || !lineNow() || cartBusy;
     cta.textContent = product ? ctaText : "غير متاح حاليًا";
   });
