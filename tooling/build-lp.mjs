@@ -474,26 +474,26 @@ const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/
 /** The same three promises as the home's trust row, with line icons (cash, eye, truck). */
 export const TRUST = `<ul class="trust" aria-label="مميزات الطلب">${[
   ["M2.5 6.5h19v11h-19zM12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5", "الدفع عند الاستلام"],
-  ["M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", "عايني قبل ما تدفعي"],
+  ["M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6", "تأكيد بالتفون قبل الشحن"],
   ["M2 6h12v10H2zM14 10h4.5L22 13.5V16h-8zM6 18.5a1.8 1.8 0 1 0 0 .01M17 18.5a1.8 1.8 0 1 0 0 .01", "شحن لكل المحافظات"],
 ].map(([d, t]) => `<li>${icon(d)}${t}</li>`).join("")}</ul>`;
 const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9.2 8.2c-.4 2.9 3.6 6.9 6.6 6.6l.9-1.6-2.1-1.1-1 .9a5 5 0 0 1-2.6-2.6l.9-1-1.1-2.1z"/></svg>';
 const SHARE_IMAGE = "https://selectshopeg.com/assets/og/og-share.jpg";
-const SHARE_TEXT = "عايني قبل ما تدفعي · الدفع عند الاستلام · شحن لكل المحافظات";
+const SHARE_TEXT = "الدفع عند الاستلام · شحن لكل المحافظات";
 
 // Starts the product and governorate reads while the runtime module downloads; lp/runtime.js picks them up once.
 export const PREFETCH = (codeExpr) => `(()=>{try{if(window.__lpGo)return;const A="${API}",c=${codeExpr};if(!/^SS-\\d{4,19}$/.test(c)){location.replace("/");return}const g=p=>fetch(A+p,{cache:"no-store",headers:{Accept:"application/json"}});window.__lp={code:c,product:g("/product/"+c),regions:g("/regions")}}catch(e){}})()`;
 
 const field = (name, label, control) => `<label class="f"><span>${label}</span>${control}<small id="lpErr-${name}" aria-live="polite"></small></label>`;
 const ORDER_FORM = `<form class="order" id="lpForm" novalidate>
-<h2>تسجيل الطلب<small>اكتبي بياناتك، وهنكلمك نأكد معاكي التوافر وميعاد الشحن.</small></h2>
-<div class="qty"><span id="lpQtyLabel">الكمية</span><div class="step" role="group" aria-labelledby="lpQtyLabel"><button type="button" id="lpQtyUp" data-q="1" aria-label="زوّدي واحدة">+</button><output id="lpQty" aria-live="polite">١</output><button type="button" id="lpQtyDown" data-q="-1" aria-label="قلّلي واحدة" disabled>−</button></div></div>
+<h2>تسجيل الطلب<small>اكتب بياناتك، وهنكلمك نأكد معاك التوافر وميعاد الشحن.</small></h2>
+<div class="qty"><span id="lpQtyLabel">الكمية</span><div class="step" role="group" aria-labelledby="lpQtyLabel"><button type="button" id="lpQtyUp" data-q="1" aria-label="زوّد واحدة">+</button><output id="lpQty" aria-live="polite">١</output><button type="button" id="lpQtyDown" data-q="-1" aria-label="قلّل واحدة" disabled>−</button></div></div>
 ${field("name", "الاسم", `<input name="name" autocomplete="name" maxlength="200" enterkeyhint="next" required>`)}
 ${field("phone", "رقم الموبايل", `<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr" enterkeyhint="next" required>`)}
 ${field("region", "المحافظة", `<select name="region" autocomplete="address-level1" required><option value="">اختيار المحافظة</option></select>`)}
 ${field("address", "العنوان بالتفصيل", `<textarea name="address" rows="2" autocomplete="street-address" maxlength="860" placeholder="المنطقة، الشارع، رقم العمارة والدور" enterkeyhint="done" required></textarea>`)}
 <dl class="totals"><div><dt>سعر القطع</dt><dd id="lpSub">—</dd></div><div><dt>الشحن</dt><dd id="lpShip">اختيار المحافظة</dd></div><div class="total"><dt>الإجمالي</dt><dd id="lpTotal">—</dd></div></dl>
-<p class="cod">مفيش دفع أونلاين. هتدفعي الإجمالي ده كاش للمندوب.</p>
+<p class="cod">مفيش دفع أونلاين. هتدفع الإجمالي ده كاش للمندوب.</p>
 </form>
 <section class="done" id="lpDone" tabindex="-1" hidden><span class="tick" aria-hidden="true">✓</span><h2>تم تسجيل طلبك</h2><p>رقم الطلب</p><strong id="lpDoneCode" dir="ltr"></strong><p id="lpDoneText"></p><a href="/">عرض قطع أخرى</a></section>`;
 
@@ -552,7 +552,7 @@ ${stageControls(o.count)}
 <p class="atelier-heading">${campaign ? esc(campaign.headline) : "تفاصيل تكمّل إطلالتك"}</p>
 <div class="head"><div class="row"><h1 id="lpTitle">${o.h1}</h1><p class="price"><span id="lpPrice">${o.price}</span><small>جنيه</small></p></div>
 ${o.picker ? o.picker + "\n" : ""}<div id="lpOptions">${o.options}</div>
-<a class="wa-size" href="${wa}" data-wa rel="noopener">${WA_ICON}محتارة في المقاس؟ اسألينا على واتساب</a>\n<p class="desc" id="lpDesc">${o.desc}</p>\n<div class="desc product-details" id="lpMore">${o.more}</div></div>
+<a class="wa-size" href="${wa}" data-wa rel="noopener">${WA_ICON}محتار في المقاس؟ اسألنا على واتساب</a>\n<p class="desc" id="lpDesc">${o.desc}</p>\n<div class="desc product-details" id="lpMore">${o.more}</div></div>
 ${TRUST}
 ${campaign ? `<a class="campaign-jump" href="#lpForm">اختيار الكمية وتسجيل الطلب</a>\n` : ""}${orderForm}
 <p id="lpStatus" role="status" aria-live="polite"></p>
@@ -563,7 +563,7 @@ ${campaign ? `<a class="campaign-jump" href="#lpForm">اختيار الكمية 
 ${o.video}
 </div>
 </main>
-<a class="wa-fab" href="${wa}" data-wa rel="noopener" aria-label="كلمينا على واتساب">${WA_ICON}</a>
+<a class="wa-fab" href="${wa}" data-wa rel="noopener" aria-label="كلمنا على واتساب">${WA_ICON}</a>
 <footer><strong dir="ltr">SELECT SHOP</strong><p>الدفع نقدًا عند الاستلام · اختيار اللون والمقاس قبل تأكيد الطلب</p></footer>
 <noscript><p style="text-align:center">${o.noscript}</p></noscript>
 <script type="application/json" id="lp-data">${o.data}</script>
@@ -590,7 +590,7 @@ export function render(page, products, fontFaces = "") {
     campaign: page.campaign,
     source: ` from tooling/pages/${esc(page.id)}.json`,
     title: `${esc(title)} · ${price} ج · SELECT SHOP`,
-    description: `${esc(title)} بـ ${price} جنيه. عايني قبل ما تدفعي، والدفع عند الاستلام، والشحن لكل المحافظات.`,
+    description: `${esc(title)} بـ ${price} جنيه. الدفع عند الاستلام، والشحن لكل المحافظات.`,
     canonical: `<link rel="canonical" href="${url}">\n`,
     ogType: "product", ogUrl: url, ogTitle: `${esc(title)} · ${price} ج`,
     // The product's own first photo (the committed 800px WebP) is the share image.
